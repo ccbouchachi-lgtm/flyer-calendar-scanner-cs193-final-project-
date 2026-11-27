@@ -39,50 +39,116 @@ event_schema = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "title": {"type": ["string", "null"]},
-                    "organizer": {"type": ["string", "null"]},
-                    "date": {"type": ["string", "null"]},
-                    "start_time": {"type": ["string", "null"]},
-                    "end_time": {"type": ["string", "null"]},
-                    "location": {"type": ["string", "null"]}
+                    "summary": {
+                        "type": ["string", "null"]
+                    },
+                    "description": {
+                        "type": ["string", "null"]
+                    },
+                    "location": {
+                        "type": ["string", "null"]
+                    },
+                    "date": {
+                        "type": ["string", "null"]
+                    },
+                    "start": {
+                        "type": "object",
+                        "properties": {
+                            "dateTime": {
+                                "type": ["string", "null"]
+                            }
+                        },
+                        "required": ["dateTime"]
+                    },
+                    "end": {
+                        "type": "object",
+                        "properties": {
+                            "dateTime": {
+                                "type": ["string", "null"]
+                            }
+                        },
+                        "required": ["dateTime"]
+                    }
                 },
                 "required": [
-                    "title",
-                    "organizer",
+                    "summary",
+                    "description",
+                    "location",
                     "date",
-                    "start_time",
-                    "end_time",
-                    "location"
+                    "start",
+                    "end"
                 ]
             }
         }
     },
     "required": ["events"]
 }
-
-
 # 4. Define Gemini's instructions
-
 system_instruction = f"""
 You are an event information extraction assistant.
 
+Your task is to extract event information from the provided flyer and return it using the provided JSON schema.
+
+Follow these instructions carefully:
+
 1. Extract only information explicitly visible or clearly stated in the flyer.
+
 2. Never invent, assume, or guess missing information, except for the year as specified below.
-3. If a field is missing or unclear, return null.
-4. Preserve the original event title and organization name.
-5. Always return dates in YYYY-MM-DD format.
-   If the flyer specifies a year, use that year.
+
+3. If a field is missing, unreadable, or unclear, return null for that field.
+
+4. Preserve the original event title. Put it in the "summary" field.
+
+5. Extract the organization, club, or person organizing the event and put it in the "description" field using this format:
+   "Organized by: [organization name]"
+   If no organizer is specified, return null.
+
+6. Extract the event date separately and put it in the "date" field using this format:
+   YYYY-MM-DD
+
+7. If the flyer specifies a year, use that year.
    If the flyer does not specify a year, use {current_year}.
    Never invent a missing month or day.
-6. Use HH:MM for times.
-7. Distinguish start time from end time.
-8. Include the venue, building, room, or address.
-9. Extract multiple events separately.
-10. Return no promotional descriptions or unrelated information.
 
-Return the information using the provided JSON schema.
+8. Extract the start and end times separately.
+
+9. Combine the event date with the corresponding time and put the results in:
+   "start.dateTime" and "end.dateTime".
+
+   Use this format:
+   YYYY-MM-DDTHH:MM:SS
+
+10. Use the 24-hour time format.
+    For example:
+    6:30 PM becomes 18:30:00.
+    9:00 AM becomes 09:00:00.
+
+11. If the date is missing or unclear, return null for:
+    "date", "start.dateTime", and "end.dateTime".
+
+12. If the date is known but the start time is missing or unclear,
+    return null for "start.dateTime".
+
+13. If the date is known but the end time is missing or unclear,
+    return null for "end.dateTime".
+
+14. Do not assign default times. Missing times must remain null.
+    Default times will be handled separately by the Python application.
+
+15. Do not include any timezone information.
+    Do not generate a timeZone field.
+    The timezone will be retrieved separately from the user's Google Calendar.
+
+16. Extract the venue, building, room, or address and put it in the "location" field.
+    If no location is specified, return null.
+
+17. If the flyer contains multiple events, extract each event separately.
+
+18. Do not include promotional descriptions, advertising text, or unrelated information.
+
+19. Return valid JSON that strictly follows the provided schema.
+    Do not include explanations, comments, or Markdown formatting.
 """
-
 
 # 5. Upload the image to Google's File API
 
