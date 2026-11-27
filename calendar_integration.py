@@ -1,7 +1,7 @@
 
 import argparse
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -130,33 +130,32 @@ def validate_events(events):
         start_datetime = event.get("start", {}).get("dateTime")
         end_datetime = event.get("end", {}).get("dateTime")
 
-        # Use defaults when times are missing
-        if start_datetime is None:
-            start_time = "09:00:00"
-        else:
-            start_time = start_datetime[11:19]
+        # Use 9:00 AM if the start time is missing
+        start_time = (
+            start_datetime[11:19]
+            if start_datetime is not None
+            else "09:00:00"
+        )
 
-        if end_datetime is None:
-            end_time = "10:00:00"
-        else:
-            end_time = end_datetime[11:19]
-
-        # Validate the extracted times
         try:
             start = datetime.strptime(
-                f"{date}T{start_time}",
-                "%Y-%m-%dT%H:%M:%S"
+                f"{date}T{start_time}", "%Y-%m-%dT%H:%M:%S"
             )
 
-            end = datetime.strptime(
-                f"{date}T{end_time}",
-                "%Y-%m-%dT%H:%M:%S"
-            )
+            # Default to one hour after the start if the end time is missing
+            if end_datetime is None:
+                end = start + timedelta(hours=1)
+            else:
+                end_time = end_datetime[11:19]
+                end = datetime.strptime(
+                    f"{date}T{end_time}", "%Y-%m-%dT%H:%M:%S"
+                )
 
         except (ValueError, TypeError):
             print(f"Skipping event with invalid time: {summary}")
             continue
 
+        # Ensure the end time is later than the start time
         if end <= start:
             print(f"Skipping event with invalid time range: {summary}")
             continue

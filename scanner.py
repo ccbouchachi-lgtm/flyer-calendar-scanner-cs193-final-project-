@@ -162,7 +162,7 @@ uploaded_file = client.files.upload(file=str(image_path))
 print("Extracting event information...")
 
 interaction = client.interactions.create(
-    model="models/gemini-4-hydrogen",
+    model="gemini-3.1-flash-lite",
     input=[
         {
             "type": "text",
