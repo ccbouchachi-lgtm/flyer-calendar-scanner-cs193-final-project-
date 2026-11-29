@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,44 +14,80 @@
 
         body {
             margin: 0;
-            padding: 24px;
+            padding: 24px 16px;
             font-family: Arial, sans-serif;
-            background: #f5f5f5;
+            background: #f4f5f7;
             color: #222;
         }
 
         main {
-            max-width: 450px;
-            margin: 40px auto;
-            text-align: center;
+            max-width: 520px;
+            margin: 30px auto;
         }
 
         h1 {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+            text-align: center;
         }
 
-        p {
+        .subtitle {
             color: #666;
             line-height: 1.5;
+            text-align: center;
+            margin-bottom: 28px;
         }
 
         .button {
             display: block;
             width: 100%;
-            padding: 18px;
-            margin-top: 18px;
+            padding: 16px;
+            margin-top: 12px;
             border: none;
             border-radius: 12px;
             background: #222;
             color: white;
-            font-size: 17px;
+            font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
+            text-align: center;
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .gallery-button {
             background: white;
             color: #222;
             border: 1px solid #ccc;
+        }
+
+        .approve-button {
+            background: #246b50;
+            margin-top: 24px;
+        }
+
+        .secondary-button {
+            background: #eee;
+            color: #222;
+            border: 1px solid #ddd;
+            padding: 10px 14px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+            margin: 0;
+        }
+
+        .delete-button {
+            background: #fff0f0;
+            color: #a32b2b;
+            border: 1px solid #f0cccc;
+            padding: 10px 14px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+            margin: 0;
         }
 
         input[type="file"] {
@@ -61,13 +97,136 @@
         #preview {
             display: none;
             width: 100%;
-            margin-top: 24px;
+            margin-top: 22px;
             border-radius: 12px;
+            max-height: 400px;
+            object-fit: contain;
+            background: white;
         }
 
         #status {
-            margin-top: 20px;
+            margin-top: 18px;
+            text-align: center;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        #eventsSection {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .section-heading {
+            margin-bottom: 6px;
+        }
+
+        .section-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 0;
+        }
+
+        .event-card {
+            background: white;
+            border: 1px solid #e2e2e2;
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 14px;
+            text-align: left;
+        }
+
+        .event-title {
+            font-size: 18px;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .event-detail {
+            font-size: 14px;
+            color: #555;
+            margin: 7px 0;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .edit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .field label {
+            font-size: 13px;
             font-weight: bold;
+            color: #444;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 15px;
+        }
+
+        .field textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        #approveButton {
+            display: none;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #666;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .success-message {
+            color: #246b50 !important;
+            font-weight: bold;
+        }
+
+        .error-message {
+            color: #a32b2b !important;
+        }
+
+        @media (max-width: 400px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .event-actions,
+            .edit-actions {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
@@ -78,12 +237,11 @@
 
     <h1>Flyer Scanner</h1>
 
-    <p>
+    <p class="subtitle">
         Scan an event flyer and add its events
         to your Google Calendar.
     </p>
 
-    <!-- Take a picture using the phone camera -->
     <label for="cameraInput" class="button">
         Take a photo
     </label>
@@ -95,7 +253,6 @@
         capture="environment"
     >
 
-    <!-- Select an existing picture -->
     <label for="galleryInput" class="button gallery-button">
         Choose from gallery
     </label>
@@ -108,9 +265,32 @@
 
     <img id="preview" alt="Selected flyer preview">
 
-    <p id="status"></p>
+    <p id="status" aria-live="polite"></p>
+
+
+    <section id="eventsSection">
+
+        <h2 class="section-heading">Review your events</h2>
+
+        <p class="section-description">
+            Check the extracted information. You can edit or
+            remove events before adding them to your calendar.
+        </p>
+
+        <div id="eventsContainer"></div>
+
+        <button
+            type="button"
+            id="approveButton"
+            class="button approve-button"
+        >
+            Approve and add to Google Calendar
+        </button>
+
+    </section>
 
 </main>
+
 
 <script>
 
@@ -120,23 +300,42 @@
     const preview = document.getElementById("preview");
     const status = document.getElementById("status");
 
+    const eventsSection = document.getElementById("eventsSection");
+    const eventsContainer = document.getElementById("eventsContainer");
+    const approveButton = document.getElementById("approveButton");
+
+    // The events currently being reviewed by the user.
+    let events = [];
+
+    let isUploading = false;
+    let isApproving = false;
+
+
     cameraInput.addEventListener("change", handleSelection);
     galleryInput.addEventListener("change", handleSelection);
+
+    approveButton.addEventListener("click", approveEvents);
 
 
     async function handleSelection(event) {
 
         const photo = event.target.files[0];
 
-        if (!photo) {
+        if (!photo || isUploading || isApproving) {
             return;
         }
 
-        // Display the selected picture.
+        isUploading = true;
+
+        approveButton.style.display = "none";
+        eventsSection.style.display = "none";
+        eventsContainer.replaceChildren();
+
         preview.src = URL.createObjectURL(photo);
         preview.style.display = "block";
 
-        status.textContent = "Sending photo to computer...";
+        status.className = "";
+        status.textContent = "Uploading flyer and extracting events...";
 
         const formData = new FormData();
 
@@ -152,21 +351,410 @@
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.error);
+                throw new Error(
+                    result.details || result.error || "Upload failed."
+                );
             }
 
-            status.textContent = "Photo received by computer!";
+            events = result.events;
 
-            console.log(result);
+            if (events.length === 0) {
+
+                status.textContent =
+                    "No valid events were found in this flyer.";
+
+                eventsSection.style.display = "block";
+
+                return;
+            }
+
+            status.textContent =
+                `${events.length} event(s) extracted. Review them below.`;
+
+            renderEvents();
 
         } catch (error) {
 
-            status.textContent = "Upload failed: " + error.message;
+            status.className = "error-message";
+            status.textContent = "Error: " + error.message;
 
+        } finally {
+
+            isUploading = false;
+
+            // Allow the same image to be selected again.
+            event.target.value = "";
+        }
+    }
+
+
+    function renderEvents() {
+
+        eventsContainer.replaceChildren();
+
+        eventsSection.style.display = "block";
+
+        if (events.length === 0) {
+
+            const message = document.createElement("p");
+
+            message.className = "empty-message";
+            message.textContent = "No events remaining.";
+
+            eventsContainer.appendChild(message);
+
+            approveButton.style.display = "none";
+
+            return;
         }
 
-        // Allow the same photo to be selected again.
-        event.target.value = "";
+        events.forEach((event, index) => {
+
+            const card = createEventCard(event, index);
+
+            eventsContainer.appendChild(card);
+
+        });
+
+        approveButton.style.display = "block";
+        approveButton.disabled = false;
+        approveButton.textContent =
+            `Approve ${events.length} event(s) and add to Google Calendar`;
+    }
+
+
+    function createElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+
+    function createEventCard(event, index) {
+
+        const card = createElement("article", "event-card");
+
+        const title = createElement(
+            "h3",
+            "event-title",
+            event.summary
+        );
+
+        const startTime = event.start.dateTime.slice(11, 16);
+        const endTime = event.end.dateTime.slice(11, 16);
+
+        const date = createElement(
+            "p",
+            "event-detail",
+            `Date: ${event.date}`
+        );
+
+        const time = createElement(
+            "p",
+            "event-detail",
+            `Time: ${startTime} – ${endTime}`
+        );
+
+        const location = createElement(
+            "p",
+            "event-detail",
+            `Location: ${event.location || "Not specified"}`
+        );
+
+        const description = createElement(
+            "p",
+            "event-detail",
+            `Description: ${event.description || "Not specified"}`
+        );
+
+        const actions = createElement("div", "event-actions");
+
+        const editButton = createElement(
+            "button",
+            "button secondary-button",
+            "Edit"
+        );
+
+        editButton.type = "button";
+
+        editButton.addEventListener("click", () => {
+            showEditForm(index);
+        });
+
+        const deleteButton = createElement(
+            "button",
+            "button delete-button",
+            "Delete"
+        );
+
+        deleteButton.type = "button";
+
+        deleteButton.addEventListener("click", () => {
+            deleteEvent(index);
+        });
+
+        actions.append(editButton, deleteButton);
+
+        card.append(
+            title,
+            date,
+            time,
+            location,
+            description,
+            actions
+        );
+
+        return card;
+    }
+
+
+    function createField(labelText, inputType, value) {
+
+        const wrapper = createElement("div", "field");
+
+        const label = createElement(
+            "label",
+            "",
+            labelText
+        );
+
+        const input = document.createElement(
+            inputType === "textarea" ? "textarea" : "input"
+        );
+
+        if (inputType !== "textarea") {
+            input.type = inputType;
+        }
+
+        input.value = value || "";
+
+        wrapper.append(label, input);
+
+        return {
+            wrapper,
+            input
+        };
+    }
+
+
+    function showEditForm(index) {
+
+        const event = events[index];
+
+        const card = createElement("article", "event-card");
+
+        const heading = createElement(
+            "h3",
+            "event-title",
+            "Edit event"
+        );
+
+        const titleField = createField(
+            "Event title",
+            "text",
+            event.summary
+        );
+
+        const dateField = createField(
+            "Date",
+            "date",
+            event.date
+        );
+
+        const startField = createField(
+            "Start time",
+            "time",
+            event.start.dateTime.slice(11, 16)
+        );
+
+        const endField = createField(
+            "End time",
+            "time",
+            event.end.dateTime.slice(11, 16)
+        );
+
+        const locationField = createField(
+            "Location",
+            "text",
+            event.location
+        );
+
+        const descriptionField = createField(
+            "Description",
+            "textarea",
+            event.description
+        );
+
+        const actions = createElement("div", "edit-actions");
+
+        const saveButton = createElement(
+            "button",
+            "button approve-button secondary-button",
+            "Save changes"
+        );
+
+        saveButton.type = "button";
+
+        const cancelButton = createElement(
+            "button",
+            "button secondary-button",
+            "Cancel"
+        );
+
+        cancelButton.type = "button";
+
+        saveButton.addEventListener("click", () => {
+
+            const newTitle = titleField.input.value.trim();
+            const newDate = dateField.input.value;
+            const newStart = startField.input.value;
+            const newEnd = endField.input.value;
+
+            if (!newTitle || !newDate || !newStart || !newEnd) {
+                alert("Please complete the title, date, start time and end time.");
+                return;
+            }
+
+            if (newEnd <= newStart) {
+                alert("The end time must be later than the start time.");
+                return;
+            }
+
+            event.summary = newTitle;
+            event.date = newDate;
+
+            event.start.dateTime = `${newDate}T${newStart}:00`;
+            event.end.dateTime = `${newDate}T${newEnd}:00`;
+
+            event.location =
+                locationField.input.value.trim() || null;
+
+            event.description =
+                descriptionField.input.value.trim() || null;
+
+            renderEvents();
+
+        });
+
+        cancelButton.addEventListener("click", renderEvents);
+
+        actions.append(saveButton, cancelButton);
+
+        card.append(
+            heading,
+            titleField.wrapper,
+            dateField.wrapper,
+            startField.wrapper,
+            endField.wrapper,
+            locationField.wrapper,
+            descriptionField.wrapper,
+            actions
+        );
+
+        eventsContainer.replaceChildren(card);
+    }
+
+
+    function deleteEvent(index) {
+
+        const event = events[index];
+
+        const confirmed = confirm(
+            `Remove "${event.summary}" from this batch?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        events.splice(index, 1);
+
+        renderEvents();
+
+        status.textContent = "Event removed from the review list.";
+        status.className = "";
+    }
+
+
+    async function approveEvents() {
+
+        if (events.length === 0 || isApproving) {
+            return;
+        }
+
+        const confirmed = confirm(
+            `Add ${events.length} approved event(s) to your Google Calendar?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        isApproving = true;
+
+        approveButton.disabled = true;
+        approveButton.textContent = "Adding events...";
+
+        status.className = "";
+        status.textContent = "Connecting to Google Calendar...";
+
+        try {
+
+            const response = await fetch("/approve", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    events: events
+                })
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.details || result.error || "Calendar operation failed."
+                );
+            }
+
+            status.className = "success-message";
+
+            status.textContent =
+                `${result.created_events.length} event(s) successfully added to Google Calendar!`;
+
+            events = [];
+
+            eventsContainer.replaceChildren();
+
+            approveButton.style.display = "none";
+
+        } catch (error) {
+
+            status.className = "error-message";
+            status.textContent = "Error: " + error.message;
+
+            approveButton.disabled = false;
+            approveButton.textContent =
+                "Try adding events again";
+
+        } finally {
+
+            isApproving = false;
+        }
     }
 
 </script>
