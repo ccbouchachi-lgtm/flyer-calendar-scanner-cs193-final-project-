@@ -80,6 +80,15 @@ def get_user_timezone(service):
 
     return calendar["timeZone"]
 
+def get_default_reminders(service):
+    """Retrieve the user's default Google Calendar reminders."""
+
+    calendar = service.calendarList().get(
+        calendarId="primary"
+    ).execute()
+
+    return calendar.get("defaultReminders", [])    
+
 
 def load_events(file_path):
     """Load extracted events from a JSON file."""
@@ -454,13 +463,38 @@ def add_timezone(events, timezone):
 
 
 def insert_events(service, events):
-    """Insert approved events into the user's primary Google Calendar."""
+    """Insert approved events with default reminders and an extra 15-minute reminder."""
+
+    default_reminders = get_default_reminders(service)
 
     for event in events:
 
+        calendar_event = event.copy()
+
+        reminders = [reminder.copy() for reminder in default_reminders]
+
+        extra_reminder = {
+            "method": "popup",
+            "minutes": 15
+        }
+
+        if extra_reminder not in reminders:
+            if len(reminders) < 5:
+                reminders.append(extra_reminder)
+            else:
+                print(
+                    "Cannot add the 15-minute reminder: "
+                    "Google Calendar allows a maximum of 5 reminders."
+                )
+
+        calendar_event["reminders"] = {
+            "useDefault": False,
+            "overrides": reminders
+        }
+
         created_event = service.events().insert(
             calendarId="primary",
-            body=event
+            body=calendar_event
         ).execute()
 
         print(f"Event added: {created_event['summary']}")

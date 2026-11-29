@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flyer Scanner</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        main {
+            max-width: 450px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin-top: 18px;
+            border: none;
+            border-radius: 12px;
+            background: #222;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .gallery-button {
+            background: white;
+            color: #222;
+            border: 1px solid #ccc;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #preview {
+            display: none;
+            width: 100%;
+            margin-top: 24px;
+            border-radius: 12px;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <h1>Flyer Scanner</h1>
+
+    <p>
+        Scan an event flyer and add its events
+        to your Google Calendar.
+    </p>
+
+    <!-- Take a picture using the phone camera -->
+    <label for="cameraInput" class="button">
+        Take a photo
+    </label>
+
+    <input
+        type="file"
+        id="cameraInput"
+        accept="image/*"
+        capture="environment"
+    >
+
+    <!-- Select an existing picture -->
+    <label for="galleryInput" class="button gallery-button">
+        Choose from gallery
+    </label>
+
+    <input
+        type="file"
+        id="galleryInput"
+        accept="image/*"
+    >
+
+    <img id="preview" alt="Selected flyer preview">
+
+    <p id="status"></p>
+
+</main>
+
+<script>
+
+    const cameraInput = document.getElementById("cameraInput");
+    const galleryInput = document.getElementById("galleryInput");
+
+    const preview = document.getElementById("preview");
+    const status = document.getElementById("status");
+
+    cameraInput.addEventListener("change", handleSelection);
+    galleryInput.addEventListener("change", handleSelection);
+
+
+    async function handleSelection(event) {
+
+        const photo = event.target.files[0];
+
+        if (!photo) {
+            return;
+        }
+
+        // Display the selected picture.
+        preview.src = URL.createObjectURL(photo);
+        preview.style.display = "block";
+
+        status.textContent = "Sending photo to computer...";
+
+        const formData = new FormData();
+
+        formData.append("photo", photo);
+
+        try {
+
+            const response = await fetch("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error);
+            }
+
+            status.textContent = "Photo received by computer!";
+
+            console.log(result);
+
+        } catch (error) {
+
+            status.textContent = "Upload failed: " + error.message;
+
+        }
+
+        // Allow the same photo to be selected again.
+        event.target.value = "";
+    }
+
+</script>
+
+</body>
+</html>
