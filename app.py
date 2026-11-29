@@ -3,10 +3,17 @@ from flask import Flask, render_template, request, jsonify
 from pathlib import Path
 from werkzeug.utils import secure_filename
 import uuid
+import subprocess
+import sys
+import json
 
 app = Flask(__name__)
 
-UPLOAD_FOLDER = Path(__file__).resolve().parent / "uploads"
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_FOLDER = BASE_DIR / "uploads"
+OUTPUT_FILE = BASE_DIR / "output" / "events.json"
+SCANNER_FILE = BASE_DIR / "scanner.py"
+
 UPLOAD_FOLDER.mkdir(exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
@@ -41,11 +48,41 @@ def upload_photo():
     photo.save(save_path)
 
     print(f"Photo received: {save_path}")
+    print("Starting event extraction...")
 
-    return jsonify({
-        "message": "Photo received successfully!",
-        "filename": filename
-    })
+    try:
+        result = subprocess.run(
+            [sys.executable, str(SCANNER_FILE), str(save_path)],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+        print(result.stdout)
+
+        with open(OUTPUT_FILE, "r", encoding="utf-8") as file:
+            events_data = json.load(file)
+
+        return jsonify({
+            "message": "Flyer processed successfully!",
+            "filename": filename,
+            "events": events_data.get("events", [])
+        })
+
+    except subprocess.CalledProcessError as error:
+        print("Scanner failed:")
+        print(error.stderr)
+
+        return jsonify({
+            "error": "Event extraction failed.",
+            "details": error.stderr or error.stdout
+        }), 500
+
+    except (OSError, json.JSONDecodeError) as error:
+        return jsonify({
+            "error": str(error)
+        }), 500
 
 
 if __name__ == "__main__":
