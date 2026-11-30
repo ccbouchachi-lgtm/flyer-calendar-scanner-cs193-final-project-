@@ -269,7 +269,9 @@ The event is displayed for review. Once approved, it is inserted into the user's
 
 ## Demo
 
-**Video walkthrough:** To be added after the final video is recorded.
+## Demo Video
+
+[Watch the project demonstration](https://youtu.be/4O3IpnaaPwU)
 
 
 
